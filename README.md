@@ -1,6 +1,6 @@
 # GameShelf — API de catálogo de jogos
 
-Projeto individual da disciplina **Programação para Internet**. O sistema permite cadastrar e organizar jogos, consultar os registros por uma API JSON e consumir essa API em uma página web com JavaScript (`fetch`).
+Projeto individual da disciplina **Programação para Internet**. O sistema permite cadastrar e organizar jogos, consultar registros por uma API JSON e consumir essa API em uma página web com JavaScript (`fetch`).
 
 ## Tecnologias
 
@@ -12,17 +12,17 @@ Projeto individual da disciplina **Programação para Internet**. O sistema perm
 ## Como instalar e executar (Windows)
 
 1. Clone ou baixe este repositório.
-2. Abra oterminal na pasta do projeto.
+2. Abra o terminal na pasta do projeto.
 3. Crie o ambiente virtual:
 
    ```bash
-   python -m venv vent
+   python -m venv venv
    ```
 
 4. Ative o ambiente virtual:
 
    ```bash
-   vent\Scripts\activate
+   venv\Scripts\activate
    ```
 
 5. Instale as dependências:
@@ -37,11 +37,10 @@ Projeto individual da disciplina **Programação para Internet**. O sistema perm
    python manage.py migrate
    ```
 
-7. Carregue os tês jogos e o usuario de demonstração do arquivo de dados:
-
+7. Carregue os três jogos e o usuário de demonstração:
 
    ```bash
-   python manage.py loaddata dados.json
+   python manage.py loaddata dados
    ```
 
 8. Inicie o servidor:
@@ -50,7 +49,7 @@ Projeto individual da disciplina **Programação para Internet**. O sistema perm
    python manage.py runserver
    ```
 
-9. Acesse a página em <http://127.0.0.1:8000/> e o painel administrativo em <http://127.0.0.1:8000/admin/>.
+9. Acesse a página em http://127.0.0.1:8000/ e o painel administrativo em http://127.0.0.1:8000/admin/.
 
 ### Linux ou macOS
 
@@ -64,14 +63,16 @@ Os demais comandos são iguais.
 
 ## Acesso de teste ao admin
 
-- **Usurário:** `admin`
+- **Usuário:** `admin`
 - **Senha:** `AdminJogos2026!`
 
-Essas credenciais são exclusivamente para avaliação acadêmica. O projeto está em um repositório público; não reutilize essa senha em outros serviços.
+Essas credenciais são exclusivamente para avaliação acadêmica. Não reutilize essa senha em outros serviços.
 
 ## Dados de demonstração
 
-O repositório inclui `catalogo/fixtures/dados.json`, no formato de fixture JSON do Django (compatível com `dumpdata`), com tês jogos de exemplo e a conta de administrador para avaliação. Depois de executar `migrate`, use `loaddata dados.json` para carregar os registros. O banco SQLite local (`db.sqlite3`) não é versionado; ele é criado no primeiro uso.
+O projeto usa o arquivo `catalogo/fixtures/dados.json`, no formato de fixture JSON do Django, com três jogos e a conta de administrador para avaliação. Depois de executar `migrate`, use `python manage.py loaddata dados` para carregar os registros.
+
+**Opção de dados enviada ao professor:** fixture `dados.json`. O banco SQLite local (`db.sqlite3`) é criado no primeiro uso e não é versionado no GitHub.
 
 ## Model
 
@@ -85,7 +86,7 @@ O model `Jogo` possui cinco campos, usando três tipos de dados:
 | `ano_lancamento` | `PositiveSmallIntegerField` | Ano de lançamento |
 | `concluido` | `BooleanField` | Indica se o jogo foi concluído |
 
-O projeto está registrado no Django Admin e permite pesquisa, filtros e ordenação.
+O model está registrado no Django Admin e permite pesquisa, filtros e ordenação.
 
 ## Rotas da API
 
@@ -107,7 +108,7 @@ O método PUT aceita atualização parcial. Um ID inexistente gera status 404 co
 
 ## Página que consome a API
 
-A rota  `/` exhibe o catálogo e usa  `fetch` para:
+A rota `/` exibe o catálogo e usa `fetch` para:
 
 - listar todos os jogos;
 - cadastrar um jogo sem recarregar a página;
@@ -129,5 +130,5 @@ Os testes cobrem listagem, cadastro, validação de campos, busca de ID inexiste
 
 - O diretório `venv/` não deve ser enviado ao GitHub; ele está listado no `.gitignore`.
 - O arquivo `requirements.txt` registra as dependências do projeto.
-- O `dados.json` é a opção usada para disponibilizar os registros de teste ao professor, conforme o enunciado.
+- O arquivo `catalogo/fixtures/dados.json` é a opção usada para disponibilizar os registros de teste ao professor, conforme o enunciado.
 - `@csrf_exempt` foi usado nas views de API para simplificar o consumo por `fetch` neste exercício didático. Em aplicações reais, a API deve implementar autenticação e proteção apropriadas.
