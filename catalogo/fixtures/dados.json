@@ -1,0 +1,53 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$Gameshelf2026$02f0+41FlGqxRIz7t8xaOPmgQue6+b0y6zcbgNpDXYY=",
+      "last_login": null,
+      "is_superuser": true,
+      "username": "admin",
+      "first_name": "",
+      "last_name": "Administrador",
+      "email": "admin@example.com",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2026-11-27T12:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "catalogo.jogo",
+    "pk": 1,
+    "fields": {
+      "titulo": "Hades",
+      "plataforma": "PC",
+      "genero": "Ação",
+      "ano_lancamento": 2020,
+      "concluido": true
+    }
+  },
+  {
+    "model": "catalogo.jogo",
+    "pk": 2,
+    "fields": {
+      "titulo": "Stardew Valley",
+      "plataforma": "PC",
+      "genero": "Simulação",
+      "ano_lancamento": 2016,
+      "concluido": false
+    }
+  },
+  {
+    "model": "catalogo.jogo",
+    "pk": 3,
+    "fields": {
+      "titulo": "The Legend of Zelda: Breath of the Wild",
+      "plataforma": "Nintendo Switch",
+      "genero": "Aventura",
+      "ano_lancamento": 2017,
+      "concluido": true
+    }
+  }
+]
