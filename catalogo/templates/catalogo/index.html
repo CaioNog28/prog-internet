@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameShelf | Catálogo de jogos</title>
+    <style>
+        :root { color-scheme: dark; --bg: #10151f; --panel: #192333; --muted: #9aa8bc; --text: #f2f5fa; --accent: #8b7cff; --line: #2d3a4e; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top right, #263257 0, transparent 36%), var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+        main { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 44px 0 64px; }
+        header { margin-bottom: 28px; }
+        .eyebrow { color: #b9b1ff; font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+        h1 { margin: 8px 0; font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -.05em; }
+        .intro { color: var(--muted); max-width: 660px; line-height: 1.6; }
+        .layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+        .panel { background: rgba(25, 35, 51, .94); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 18px 50px #0003; }
+        h2 { margin: 0 0 18px; font-size: 1.15rem; }
+        label { display: block; margin: 13px 0 6px; color: #c8d2e1; font-size: .88rem; }
+        input { width: 100%; padding: 11px 12px; border: 1px solid #39485f; border-radius: 10px; background: #111a28; color: var(--text); font: inherit; }
+        input:focus { outline: 2px solid #8b7cff77; border-color: var(--accent); }
+        .check { display: flex; gap: 9px; align-items: center; margin: 14px 0; }
+        .check input { width: auto; }
+        button { border: 0; border-radius: 10px; padding: 10px 13px; background: var(--accent); color: white; font-weight: 700; cursor: pointer; }
+        button:hover { filter: brightness(1.12); }
+        button.secondary { background: #35435b; }
+        button.danger { background: #9f3d59; }
+        .submit { width: 100%; margin-top: 14px; }
+        #mensagem { min-height: 24px; color: #ffb5c3; line-height: 1.45; font-size: .9rem; }
+        #mensagem.sucesso { color: #8ee1b7; }
+        .list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .list-head h2 { margin: 0; }
+        #contador { color: var(--muted); font-size: .85rem; }
+        #lista { display: grid; gap: 12px; }
+        .jogo { display: flex; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #141e2d; }
+        .jogo h3 { margin: 0 0 6px; font-size: 1.03rem; }
+        .meta { color: var(--muted); font-size: .88rem; line-height: 1.5; }
+        .status { display: inline-block; margin-top: 8px; padding: 4px 8px; border-radius: 99px; background: #294a42; color: #9de4c1; font-size: .75rem; font-weight: 700; }
+        .status.pendente { background: #4b3d2b; color: #ffd18c; }
+        .acoes { display: flex; flex-direction: column; gap: 8px; justify-content: center; min-width: 112px; }
+        .acoes button { font-size: .78rem; }
+        .vazio { padding: 28px 16px; border: 1px dashed #43516a; border-radius: 14px; color: var(--muted); text-align: center; }
+        footer { margin-top: 22px; color: var(--muted); text-align: center; font-size: .8rem; }
+        @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .jogo { flex-direction: column; } .acoes { flex-direction: row; flex-wrap: wrap; } }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <div class="eyebrow">Biblioteca pessoal de games</div>
+        <h1>GameShelf</h1>
+        <p class="intro">Organize seus jogos, acompanhe o que já terminou e mantenha seu catálogo atualizado. Os dados desta página são carregados e alterados pela API Django.</p>
+    </header>
+    <section class="layout">
+        <form class="panel" id="formulario">
+            <h2>Adicionar jogo</h2>
+            <label for="titulo">Título</label>
+            <input id="titulo" name="titulo" maxlength="120" placeholder="Ex.: Hollow Knight" required>
+            <label for="plataforma">Plataforma</label>
+            <input id="plataforma" name="plataforma" maxlength="80" placeholder="Ex.: PC, PlayStation, Xbox" required>
+            <label for="genero">Gênero</label>
+            <input id="genero" name="genero" maxlength="60" placeholder="Ex.: Aventura" required>
+            <label for="ano_lancamento">Ano de lançamento</label>
+            <input id="ano_lancamento" name="ano_lancamento" type="number" min="1950" max="2100" placeholder="Ex.: 2017" required>
+            <label class="check"><input id="concluido" name="concluido" type="checkbox"> Já concluí esse jogo</label>
+            <button class="submit" type="submit">Cadastrar jogo</button>
+            <p id="mensagem" role="status" aria-live="polite"></p>
+        </form>
+        <section class="panel">
+            <div class="list-head">
+                <h2>Meu catálogo</h2>
+                <span id="contador">Carregando...</span>
+            </div>
+            <div id="lista" aria-live="polite"></div>
+        </section>
+    </section>
+    <footer>GameShelf · Projeto acadêmico de Programação para Internet · Django + JavaScript Fetch</footer>
+</main>
+<script>
+    const API = "/api/jogos/";
+    const lista = document.getElementById("lista");
+    const formulario = document.getElementById("formulario");
+    const mensagem = document.getElementById("mensagem");
+    const contador = document.getElementById("contador");
+
+    async function carregarJogos() {
+        try {
+            const resposta = await fetch(API);
+            const dados = await resposta.json();
+            if (!resposta.ok) throw new Error(dados.erro || "Não foi possível carregar os jogos.");
+            lista.replaceChildren();
+            contador.textContent = `${dados.jogos.length} ${dados.jogos.length === 1 ? "jogo" : "jogos"}`;
+            if (dados.jogos.length === 0) {
+                const vazio = document.createElement("div");
+                vazio.className = "vazio";
+                vazio.textContent = "Seu catálogo ainda está vazio. Cadastre o primeiro jogo ao lado.";
+                lista.appendChild(vazio);
+                return;
+            }
+            dados.jogos.forEach(criarCartao);
+        } catch (erro) {
+            contador.textContent = "Falha ao carregar";
+            mostrarMensagem(erro.message, false);
+        }
+    }
+
+    function criarCartao(jogo) {
+        const cartao = document.createElement("article");
+        cartao.className = "jogo";
+        const informacoes = document.createElement("div");
+        const titulo = document.createElement("h3");
+        titulo.textContent = jogo.titulo;
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = `${jogo.plataforma} · ${jogo.genero} · ${jogo.ano_lancamento}`;
+        const status = document.createElement("span");
+        status.className = jogo.concluido ? "status" : "status pendente";
+        status.textContent = jogo.concluido ? "Concluído" : "Em andamento";
+        informacoes.append(titulo, meta, status);
+
+        const acoes = document.createElement("div");
+        acoes.className = "acoes";
+        const botaoStatus = document.createElement("button");
+        botaoStatus.className = "secondary";
+        botaoStatus.textContent = jogo.concluido ? "Reabrir" : "Concluir";
+        botaoStatus.addEventListener("click", () => atualizarJogo(jogo.id, { concluido: !jogo.concluido }));
+        const botaoEditar = document.createElement("button");
+        botaoEditar.className = "secondary";
+        botaoEditar.textContent = "Editar título";
+        botaoEditar.addEventListener("click", () => editarTitulo(jogo));
+        const botaoExcluir = document.createElement("button");
+        botaoExcluir.className = "danger";
+        botaoExcluir.textContent = "Excluir";
+        botaoExcluir.addEventListener("click", () => excluirJogo(jogo.id));
+        acoes.append(botaoStatus, botaoEditar, botaoExcluir);
+        cartao.append(informacoes, acoes);
+        lista.appendChild(cartao);
+    }
+
+    async function atualizarJogo(id, alteracoes) {
+        const resposta = await fetch(`${API}${id}/`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(alteracoes)
+        });
+        const dados = await resposta.json();
+        if (!resposta.ok) return mostrarMensagem(dados.erro || "Não foi possível alterar o jogo.", false);
+        mostrarMensagem("Jogo atualizado com sucesso.", true);
+        await carregarJogos();
+    }
+
+    async function editarTitulo(jogo) {
+        const novoTitulo = prompt("Novo título do jogo:", jogo.titulo);
+        if (novoTitulo === null) return;
+        if (!novoTitulo.trim()) return mostrarMensagem("O título não pode ficar vazio.", false);
+        await atualizarJogo(jogo.id, { titulo: novoTitulo.trim() });
+    }
+
+    async function excluirJogo(id) {
+        if (!confirm("Deseja realmente excluir este jogo?")) return;
+        const resposta = await fetch(`${API}${id}/`, { method: "DELETE" });
+        if (resposta.status !== 204) {
+            let dados = {};
+            try { dados = await resposta.json(); } catch (_) { }
+            return mostrarMensagem(dados.erro || "Não foi possível excluir o jogo.", false);
+        }
+        mostrarMensagem("Jogo excluído.", true);
+        await carregarJogos();
+    }
+
+    formulario.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        const novoJogo = {
+            titulo: document.getElementById("titulo").value.trim(),
+            plataforma: document.getElementById("plataforma").value.trim(),
+            genero: document.getElementById("genero").value.trim(),
+            ano_lancamento: Number(document.getElementById("ano_lancamento").value),
+            concluido: document.getElementById("concluido").checked
+        };
+        const resposta = await fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(novoJogo)
+        });
+        const dados = await resposta.json();
+        if (resposta.status === 201) {
+            formulario.reset();
+            mostrarMensagem("Jogo cadastrado com sucesso.", true);
+            await carregarJogos();
+        } else {
+            mostrarMensagem(dados.erro || "Não foi possível cadastrar o jogo.", false);
+        }
+    });
+
+    function mostrarMensagem(texto, sucesso) {
+        mensagem.textContent = texto;
+        mensagem.classList.toggle("sucesso", sucesso);
+    }
+
+    carregarJogos();
+</script>
+</body>
+</html>
